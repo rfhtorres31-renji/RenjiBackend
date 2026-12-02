@@ -7,9 +7,9 @@ public partial class IncidentReport
 {
     public int Id { get; set; }
 
-    public string Title { get; set; } = string.Empty;
+    public string Title { get; set; } = null!;
 
-    public string Description { get; set; } = string.Empty;
+    public string Description { get; set; } = null!;
 
     public DateTime ReportedDate { get; set; }
 
@@ -31,11 +31,17 @@ public partial class IncidentReport
 
     public int? ActionPlanId { get; set; }
 
+    public int? SeverityId { get; set; }
+
     public virtual Accident Accident { get; set; } = null!;
 
     public virtual ActionPlan? ActionPlan { get; set; }
 
+    public virtual ICollection<Airesult> Airesults { get; set; } = new List<Airesult>();
+
     public virtual Department Department { get; set; } = null!;
 
     public virtual User ReportedByNavigation { get; set; } = null!;
+
+    public virtual Severity? Severity { get; set; }
 }

@@ -11,7 +11,7 @@ public partial class ActionPlan
 
     public int MaintenanceStaffId { get; set; }
 
-    public string ActionDetail { get; set; } = string.Empty;
+    public string ActionDetail { get; set; } = null!;
 
     public DateTime DueDate { get; set; }
 
@@ -33,5 +33,5 @@ public partial class ActionPlan
 
     public virtual ICollection<IncidentReport> IncidentReports { get; set; } = new List<IncidentReport>();
 
-    public virtual MaintenanceTeam MaintenanceStaff { get; set; } = null!;
+    public virtual Resource MaintenanceStaff { get; set; } = null!;
 }

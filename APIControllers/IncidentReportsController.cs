@@ -17,7 +17,7 @@ using System.Security.Claims;
 using System.Security.Cryptography.Xml;
 using System.Threading.Tasks;
 using static renjibackend.Services.Caching;
-
+using System.Threading.Channels;
 
 
 namespace renjibackend.APIControllers
@@ -27,14 +27,16 @@ namespace renjibackend.APIControllers
     public class IncidentReportsController : ControllerBase
     {
 
-        private readonly IRSDbContext db;
+        private readonly IrsdbContext db;
         private Response response = new Response();
         private readonly Caching cache;
+        private readonly Channel<int> _aiQueue;
 
-        public IncidentReportsController(IRSDbContext _db, Caching _cache)
+        public IncidentReportsController(IrsdbContext _db, Caching _cache, Channel<int> aiQueue)
         {
             this.db = _db;
             this.cache = _cache;
+            this._aiQueue = aiQueue;
         }
 
 
@@ -57,8 +59,7 @@ namespace renjibackend.APIControllers
                 string accidentTypeName = await db.Accidents.Where(u => u.Id == report.AccidentTypeId).Select(n => n.Name).FirstOrDefaultAsync() ?? "";
                 int departmentId = await db.Users.Where(u => u.Id == userID).Select(n => n.DepartmentId).FirstOrDefaultAsync();
 
-                Debug.WriteLine(accidentTypeName);
-
+           
                 var newReport = new IncidentReport
                 {
                     Title = report.Title,
@@ -77,6 +78,8 @@ namespace renjibackend.APIControllers
 
                 db.IncidentReports.Add(newReport);
                 await db.SaveChangesAsync();
+
+                await _aiQueue.Writer.WriteAsync(newReport.Id);
 
                 response.success = true;
                 response.message = "New Reports Added Successfully";

@@ -17,11 +17,11 @@ namespace renjibackend.APIControllers
     [Route("api/actionplan")]
     public class ActionPlanController : ControllerBase
     {
-        private readonly IRSDbContext db;
+        private readonly IrsdbContext db;
         private Response response = new Response();
         private readonly Caching cache;
 
-        public ActionPlanController(IRSDbContext _db, Caching _cache)
+        public ActionPlanController(IrsdbContext _db, Caching _cache)
         {
             this.db = _db;
             this.cache = _cache;
@@ -112,7 +112,7 @@ namespace renjibackend.APIControllers
                                              n.ActionPlan.ActionType == 40 ? "Containment" :
                                              n.ActionPlan.ActionType == 50 ? "Monitoring" :
                                              n.ActionPlan.ActionType == 60 ? "Administrative" : "" : "",
-                                  MaintenanceTeam = n.ActionPlan != null ? db.MaintenanceTeams.Where(u => u.Id == n.ActionPlan.MaintenanceStaffId).Select(n => n.Name).FirstOrDefault() : "",
+                                  MaintenanceTeam = n.ActionPlan != null ? db.Resources.Where(u => u.Id == n.ActionPlan.MaintenanceStaffId).Select(n => n.Name).FirstOrDefault() : "",
                                   AccidentType = n.Accident.Name,
                                   Status = n.ActionPlan != null ? n.ActionPlan.Status == 10 ? "In Progress" :
                                                                n.ActionPlan.Status == 20 ? "Pending" :
