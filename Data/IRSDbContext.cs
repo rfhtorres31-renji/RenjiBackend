@@ -5,13 +5,13 @@ using renjibackend.Models;
 
 namespace renjibackend.Data;
 
-public partial class IRSDbContext : DbContext
+public partial class IrsdbContext : DbContext
 {
-    public IRSDbContext()
+    public IrsdbContext()
     {
     }
 
-    public IRSDbContext(DbContextOptions<IRSDbContext> options)
+    public IrsdbContext(DbContextOptions<IrsdbContext> options)
         : base(options)
     {
     }
@@ -20,17 +20,21 @@ public partial class IRSDbContext : DbContext
 
     public virtual DbSet<ActionPlan> ActionPlans { get; set; }
 
+    public virtual DbSet<Airesult> Airesults { get; set; }
+
     public virtual DbSet<Department> Departments { get; set; }
 
     public virtual DbSet<IncidentReport> IncidentReports { get; set; }
 
-    public virtual DbSet<MaintenanceTeam> MaintenanceTeams { get; set; }
+    public virtual DbSet<Resource> Resources { get; set; }
+
+    public virtual DbSet<Severity> Severities { get; set; }
 
     public virtual DbSet<User> Users { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 #warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-        => optionsBuilder.UseSqlServer("Server=.;Database=IRSDB;Trusted_Connection=True;Encrypt=False;TrustServerCertificate=True;");
+        => optionsBuilder.UseSqlServer("Server=DESKTOP-JMN1Q2S\\SQLEXPRESS;Database=IRSDB;Trusted_Connection=True;Encrypt=False;");
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -49,6 +53,8 @@ public partial class IRSDbContext : DbContext
 
             entity.ToTable("ActionPlan");
 
+            entity.HasIndex(e => e.MaintenanceStaffId, "IX_ActionPlan_MaintenanceStaffId");
+
             entity.Property(e => e.ActionDetail).HasMaxLength(500);
             entity.Property(e => e.CompletedDate).HasColumnType("datetime");
             entity.Property(e => e.CreatedAt)
@@ -66,6 +72,22 @@ public partial class IRSDbContext : DbContext
                 .HasConstraintName("FK_ActionPlan_MaintenanceTeam");
         });
 
+        modelBuilder.Entity<Airesult>(entity =>
+        {
+            entity.ToTable("AIResult");
+
+            entity.Property(e => e.CreatedAt).HasColumnType("datetime");
+            entity.Property(e => e.LastUpdated).HasColumnType("datetime");
+            entity.Property(e => e.Location)
+                .HasMaxLength(255)
+                .HasDefaultValue("Unknown");
+
+            entity.HasOne(d => d.IncidentReport).WithMany(p => p.Airesults)
+                .HasForeignKey(d => d.IncidentReportId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_AIResult_IncidentReport");
+        });
+
         modelBuilder.Entity<Department>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("PK__Departme__3214EC07CF48B4E0");
@@ -80,6 +102,14 @@ public partial class IRSDbContext : DbContext
             entity.HasKey(e => e.Id).HasName("PK__Incident__3214EC077C1EC1D4");
 
             entity.ToTable("IncidentReport");
+
+            entity.HasIndex(e => e.AccidentId, "IX_IncidentReport_AccidentId");
+
+            entity.HasIndex(e => e.ActionPlanId, "IX_IncidentReport_ActionPlanId");
+
+            entity.HasIndex(e => e.DepartmentId, "IX_IncidentReport_DepartmentId");
+
+            entity.HasIndex(e => e.ReportedBy, "IX_IncidentReport_ReportedBy");
 
             entity.Property(e => e.AttachmentPath).HasMaxLength(255);
             entity.Property(e => e.CreatedAt)
@@ -110,13 +140,13 @@ public partial class IRSDbContext : DbContext
                 .HasForeignKey(d => d.ReportedBy)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_IncidentReport_User");
+
+            entity.HasOne(d => d.Severity).WithMany(p => p.IncidentReports).HasForeignKey(d => d.SeverityId);
         });
 
-        modelBuilder.Entity<MaintenanceTeam>(entity =>
+        modelBuilder.Entity<Resource>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("PK__Maintena__3214EC075034D761");
-
-            entity.ToTable("MaintenanceTeam");
 
             entity.Property(e => e.ContactNumber)
                 .HasMaxLength(20)
@@ -133,6 +163,14 @@ public partial class IRSDbContext : DbContext
             entity.Property(e => e.UpdatedAt)
                 .HasDefaultValueSql("(getdate())")
                 .HasColumnType("datetime");
+        });
+
+        modelBuilder.Entity<Severity>(entity =>
+        {
+            entity.ToTable("Severity");
+
+            entity.Property(e => e.Id).ValueGeneratedNever();
+            entity.Property(e => e.Name).HasMaxLength(50);
         });
 
         modelBuilder.Entity<User>(entity =>

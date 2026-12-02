@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using System.Threading.Channels;
 using renjibackend.Data;
 using renjibackend.Interfaces;
 using renjibackend.Services;
@@ -11,7 +12,7 @@ using System.Text;
 var builder = WebApplication.CreateBuilder(args); // imports web app framework
 
 
-// Security Middlewares
+// Security Middlewares Setup
 // CORS setup
 builder.Services.AddCors(options =>
 {
@@ -26,7 +27,13 @@ builder.Services.AddCors(options =>
                       });
 });
 
-builder.Services.AddDbContext<IRSDbContext>(options =>
+// Register Services (Dependency Injection)
+builder.Services.AddControllers().AddJsonOptions(options =>
+{
+    options.JsonSerializerOptions.PropertyNamingPolicy = null;
+}); // Enables attribute based controllers also the body parsing for API Controllers
+
+builder.Services.AddDbContext<IrsdbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
            .EnableSensitiveDataLogging()
            .LogTo(Console.WriteLine, LogLevel.Information));
@@ -56,25 +63,25 @@ builder.Services.AddScoped<ITransaction, SQLServerUserRepository>();
 builder.Services.AddScoped<IPasswordHashing, PasswordHashing>();
 builder.Services.AddScoped<ITokenGenerator, TokenGenerator>();
 builder.Services.AddScoped<TokenGenerator>();
+builder.Services.AddSingleton(Channel.CreateUnbounded<int>());
+builder.Services.AddScoped<LlmClient>();
+builder.Services.AddHostedService<BackgroundWorker>();
 builder.Services.AddScoped<Caching>();
 builder.Services.AddMemoryCache();
 
 
-// Register Services (Dependency Injection)
-builder.Services.AddControllers().AddJsonOptions(options =>
-{
-    options.JsonSerializerOptions.PropertyNamingPolicy = null;
-}); // Enables attribute based controllers also the body parsing for API Controllers
 
 
 var app = builder.Build();
 
+
+// middleware execution
 app.UseRouting(); // Enables routing system
-app.UseCors("ClientPolicy");
-app.UseAuthentication(); // Enables attributes like [Authorize], [Anonymous]..
-app.UseAuthorization();
-app.UseHttpsRedirection();
-app.MapControllers(); // This binds the routes to the API controllers. Without this, controllers wont handle any API Requests
+app.UseHttpsRedirection(); // Use of more secure encrypted connection
+app.UseCors("ClientPolicy"); // Check the validy of origin URL
+app.UseAuthentication(); // JWT Token retrieval and verification (Checks who they are)
+app.UseAuthorization(); // Checking of Roles (Checks what they can do)
+app.MapControllers(); // This binds the routes to the API controllers. Without this, controllers wont handle any API Requests.
 app.MapGet("/", () => "Server 5101 is running...");
 app.Run();
 

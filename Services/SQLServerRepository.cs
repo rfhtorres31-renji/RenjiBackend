@@ -11,16 +11,15 @@ using renjibackend.DTO;
 
 // Created using Single-Responsibility Principle
 // This focuses only on communicating on SQL Server 
-
 namespace renjibackend.Services
 {
     public class SQLServerUserRepository : IAuthRepository, ICacheRepository, ITransaction
     {
 
-        private readonly IRSDbContext _db;
+        private readonly IrsdbContext _db;
 
 
-        public SQLServerUserRepository(IRSDbContext db)
+        public SQLServerUserRepository(IrsdbContext db)
         {
             _db = db;
         }
@@ -66,7 +65,7 @@ namespace renjibackend.Services
         public async Task<object> GetIncidentReportsList()
         {
 
-            using (var dbContext = new IRSDbContext())
+            using (var dbContext = new IrsdbContext())
             {
                 return await dbContext.IncidentReports.Select(n => new {
                     ID = n.Id,
@@ -97,7 +96,7 @@ namespace renjibackend.Services
 
         public async Task<object> GetTopIncidentReports()
         {
-            using (var dbContext = new IRSDbContext())
+            using (var dbContext = new IrsdbContext())
             {
                 return await (from ir in dbContext.IncidentReports
                               join u in dbContext.Users on ir.ReportedBy equals u.Id
@@ -124,7 +123,7 @@ namespace renjibackend.Services
             int month = now.Month;
             int year = now.Year;
 
-            using (IRSDbContext dbContext = new IRSDbContext())
+            using (IrsdbContext dbContext = new IrsdbContext())
             {
                 return await (from ir in dbContext.IncidentReports
                                     join u in dbContext.Users on ir.ReportedBy equals u.Id
@@ -146,7 +145,7 @@ namespace renjibackend.Services
 
         public async Task<object> GetSummaryReportsBarChart_1Caching()
         {
-            using (var dbContext = new IRSDbContext())
+            using (var dbContext = new IrsdbContext())
             {
                 var query1 = from ir in dbContext.IncidentReports
                              join a in dbContext.Accidents
@@ -168,7 +167,7 @@ namespace renjibackend.Services
 
         public async Task<object> GetSummaryReportsPieChart_2Caching()
         {
-             using (IRSDbContext db = new IRSDbContext())
+             using (IrsdbContext db = new IrsdbContext())
              {
                   var totalCount = db.IncidentReports.Count();
 
@@ -189,7 +188,7 @@ namespace renjibackend.Services
 
         public async Task<object> GetActionPlanChartDonutChart()
         {
-            using (var db = new IRSDbContext())
+            using (var db = new IrsdbContext())
             {
                 var pendingActionPlans = await db.IncidentReports
                                          .Include(i => i.ActionPlan)
@@ -227,10 +226,10 @@ namespace renjibackend.Services
 
         public async Task<object> GetActionPlanChartBarChart()
         {
-            using (var db = new IRSDbContext())
+            using (var db = new IrsdbContext())
             {
                 var aggregatedReport = await (from ap in db.ActionPlans
-                                              join mt in db.MaintenanceTeams
+                                              join mt in db.Resources
                                                   on ap.MaintenanceStaffId equals mt.Id
                                               where ap.Status == 30
                                               group ap by mt.Name into g
@@ -252,7 +251,7 @@ namespace renjibackend.Services
 
         public async Task<object> GetActionPlanChartLineChart()
         {
-               using (var db = new IRSDbContext())
+               using (var db = new IrsdbContext())
                {
                    var completedOverTime = await db.ActionPlans
                         .Where(a => a.CompletedDate != null && a.Status == 30)
@@ -279,6 +278,9 @@ namespace renjibackend.Services
                     return lineChartObj;
                }
         }
+
+
+
 
 
     }
