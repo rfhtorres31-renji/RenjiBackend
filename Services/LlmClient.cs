@@ -22,14 +22,14 @@ namespace renjibackend.Services
         }
 
 
-       public async Task<TriageResult> Prompt(string report)
+       public async Task<TriageResult> Prompt(string report, List<string> severities)
        {    
             TriageResult result = new TriageResult();  
 
             try
             {     
                 string systemPrompt = "You are an incident triage assistant. Reply with JSON only, " +
-                                        "using exactly these fields: " + "severity (one of: low, medium, high, critical), " +
+                                        "using exactly these fields: " + $"severity ({string.Join(", ", severities)})," +
                                         "hazards (array of strings), " +
                                         "resources_needed (array of: ambulance, fire_truck, rescue_team, police). " +
                                         "location (where does the incident happen). " +

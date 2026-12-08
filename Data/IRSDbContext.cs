@@ -16,7 +16,9 @@ public partial class IrsdbContext : DbContext
     {
     }
 
-    public virtual DbSet<Accident> Accidents { get; set; }
+    public virtual DbSet<AccidentSubType> AccidentSubTypes { get; set; }
+
+    public virtual DbSet<AccidentType> AccidentTypes { get; set; }
 
     public virtual DbSet<ActionPlan> ActionPlans { get; set; }
 
@@ -25,6 +27,10 @@ public partial class IrsdbContext : DbContext
     public virtual DbSet<Department> Departments { get; set; }
 
     public virtual DbSet<IncidentReport> IncidentReports { get; set; }
+
+    public virtual DbSet<ReferencePlan> ReferencePlans { get; set; }
+
+    public virtual DbSet<ReferencePlanStep> ReferencePlanSteps { get; set; }
 
     public virtual DbSet<Resource> Resources { get; set; }
 
@@ -38,11 +44,28 @@ public partial class IrsdbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<Accident>(entity =>
+        modelBuilder.Entity<AccidentSubType>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__Accident__3214EC07924432A9");
+
+            entity.ToTable("AccidentSubType");
+
+            entity.HasIndex(e => new { e.Id, e.Name }, "UQ_AccidentSubtype").IsUnique();
+
+            entity.Property(e => e.IsActive).HasDefaultValue(true);
+            entity.Property(e => e.Name).HasMaxLength(100);
+
+            entity.HasOne(d => d.AccidentType).WithMany(p => p.AccidentSubTypes)
+                .HasForeignKey(d => d.AccidentTypeId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_AccidentSubType_Accident");
+        });
+
+        modelBuilder.Entity<AccidentType>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("PK__Accident__3214EC07D65820FA");
 
-            entity.ToTable("Accident");
+            entity.ToTable("AccidentType");
 
             entity.Property(e => e.Name).HasMaxLength(255);
         });
@@ -53,7 +76,7 @@ public partial class IrsdbContext : DbContext
 
             entity.ToTable("ActionPlan");
 
-            entity.HasIndex(e => e.MaintenanceStaffId, "IX_ActionPlan_MaintenanceStaffId");
+            entity.HasIndex(e => e.TeamInChargeId, "IX_ActionPlan_MaintenanceStaffId");
 
             entity.Property(e => e.ActionDetail).HasMaxLength(500);
             entity.Property(e => e.CompletedDate).HasColumnType("datetime");
@@ -66,10 +89,14 @@ public partial class IrsdbContext : DbContext
                 .HasDefaultValueSql("(getdate())")
                 .HasColumnType("datetime");
 
-            entity.HasOne(d => d.MaintenanceStaff).WithMany(p => p.ActionPlans)
-                .HasForeignKey(d => d.MaintenanceStaffId)
+            entity.HasOne(d => d.ReferencePlan).WithMany(p => p.ActionPlans)
+                .HasForeignKey(d => d.ReferencePlanId)
+                .HasConstraintName("FK_ActionPlan_RefPlans");
+
+            entity.HasOne(d => d.TeamInCharge).WithMany(p => p.ActionPlans)
+                .HasForeignKey(d => d.TeamInChargeId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_ActionPlan_MaintenanceTeam");
+                .HasConstraintName("FK_ActionPlan_TeamInCharge");
         });
 
         modelBuilder.Entity<Airesult>(entity =>
@@ -142,6 +169,41 @@ public partial class IrsdbContext : DbContext
                 .HasConstraintName("FK_IncidentReport_User");
 
             entity.HasOne(d => d.Severity).WithMany(p => p.IncidentReports).HasForeignKey(d => d.SeverityId);
+        });
+
+        modelBuilder.Entity<ReferencePlan>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__Referenc__3214EC072D201C2D");
+
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("(sysutcdatetime())");
+            entity.Property(e => e.Hazards).HasMaxLength(500);
+            entity.Property(e => e.Source)
+                .HasMaxLength(50)
+                .HasDefaultValue("SOP");
+            entity.Property(e => e.Title).HasMaxLength(200);
+            entity.Property(e => e.Version).HasDefaultValue(1);
+
+            entity.HasOne(d => d.AccidentSubtype).WithMany(p => p.ReferencePlans)
+                .HasForeignKey(d => d.AccidentSubtypeId)
+                .HasConstraintName("FK_RefPlans_Subtype");
+
+            entity.HasOne(d => d.AccidentType).WithMany(p => p.ReferencePlans)
+                .HasForeignKey(d => d.AccidentTypeId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_RefPlans_Type");
+        });
+
+        modelBuilder.Entity<ReferencePlanStep>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__Referenc__3214EC07FDA8FAC8");
+
+            entity.HasIndex(e => new { e.ReferencePlanId, e.StepNo }, "UQ_RefSteps").IsUnique();
+
+            entity.Property(e => e.Description).HasMaxLength(1000);
+
+            entity.HasOne(d => d.ReferencePlan).WithMany(p => p.ReferencePlanSteps)
+                .HasForeignKey(d => d.ReferencePlanId)
+                .HasConstraintName("FK_RefSteps_Plan");
         });
 
         modelBuilder.Entity<Resource>(entity =>

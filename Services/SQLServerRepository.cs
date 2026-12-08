@@ -69,7 +69,7 @@ namespace renjibackend.Services
             {
                 return await dbContext.IncidentReports.Select(n => new {
                     ID = n.Id,
-                    Type = dbContext.Accidents.Where(u => u.Id == n.AccidentId).Select(n => n.Name).FirstOrDefault(),
+                    Type = dbContext.AccidentTypes.Where(u => u.Id == n.AccidentId).Select(n => n.Name).FirstOrDefault(),
                     Description = n.Description,
                     Location = n.Location,
                     ReportedDate = n.ReportedDate,
@@ -148,7 +148,7 @@ namespace renjibackend.Services
             using (var dbContext = new IrsdbContext())
             {
                 var query1 = from ir in dbContext.IncidentReports
-                             join a in dbContext.Accidents
+                             join a in dbContext.AccidentTypes
                              on ir.AccidentId equals a.Id
                              group ir by a.Name into g
                              select new BarChart1Dto
@@ -230,7 +230,7 @@ namespace renjibackend.Services
             {
                 var aggregatedReport = await (from ap in db.ActionPlans
                                               join mt in db.Resources
-                                                  on ap.MaintenanceStaffId equals mt.Id
+                                                  on ap.TeamInChargeId equals mt.Id
                                               where ap.Status == 30
                                               group ap by mt.Name into g
                                               select new
