@@ -9,7 +9,7 @@ public partial class ActionPlan
 
     public int IncidentReportId { get; set; }
 
-    public int MaintenanceStaffId { get; set; }
+    public int TeamInChargeId { get; set; }
 
     public string ActionDetail { get; set; } = null!;
 
@@ -31,7 +31,11 @@ public partial class ActionPlan
 
     public bool? IsOverDueNotified { get; set; }
 
+    public int? ReferencePlanId { get; set; }
+
     public virtual ICollection<IncidentReport> IncidentReports { get; set; } = new List<IncidentReport>();
 
-    public virtual Resource MaintenanceStaff { get; set; } = null!;
+    public virtual ReferencePlan? ReferencePlan { get; set; }
+
+    public virtual Resource TeamInCharge { get; set; } = null!;
 }
