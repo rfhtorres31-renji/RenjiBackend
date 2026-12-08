@@ -56,7 +56,7 @@ namespace renjibackend.APIControllers
                 }
 
                 int userID = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "");
-                string accidentTypeName = await db.Accidents.Where(u => u.Id == report.AccidentTypeId).Select(n => n.Name).FirstOrDefaultAsync() ?? "";
+                string accidentTypeName = await db.AccidentTypes.Where(u => u.Id == report.AccidentTypeId).Select(n => n.Name).FirstOrDefaultAsync() ?? "";
                 int departmentId = await db.Users.Where(u => u.Id == userID).Select(n => n.DepartmentId).FirstOrDefaultAsync();
 
            
@@ -124,7 +124,7 @@ namespace renjibackend.APIControllers
         public IActionResult GetSummaryReports_2()
         {
             var queryResult = db.IncidentReports.AsNoTracking()
-                .Join(db.Accidents.AsNoTracking(),
+                .Join(db.AccidentTypes.AsNoTracking(),
                       ir => ir.AccidentId,
                       a => a.Id,
                       (ir, a) => new { ir.ReportedDate, AccidentType = a.Name })

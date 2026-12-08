@@ -46,7 +46,7 @@ namespace renjibackend.APIControllers
                 {
                     IncidentReportId = actionPlan.IncidentReportID,
                     ActionDetail = actionPlan.Form.ActionDescription,
-                    MaintenanceStaffId = actionPlan.Form.PersonInCharge,
+                    TeamInChargeId = actionPlan.Form.PersonInCharge,
                     DueDate = actionPlan.Form.TargetDate,
                     ActionType = actionPlan.Form.ActionTypes,
                     Priority = actionPlan.Form.Priority,
@@ -112,7 +112,7 @@ namespace renjibackend.APIControllers
                                              n.ActionPlan.ActionType == 40 ? "Containment" :
                                              n.ActionPlan.ActionType == 50 ? "Monitoring" :
                                              n.ActionPlan.ActionType == 60 ? "Administrative" : "" : "",
-                                  MaintenanceTeam = n.ActionPlan != null ? db.Resources.Where(u => u.Id == n.ActionPlan.MaintenanceStaffId).Select(n => n.Name).FirstOrDefault() : "",
+                                  MaintenanceTeam = n.ActionPlan != null ? db.Resources.Where(u => u.Id == n.ActionPlan.TeamInChargeId).Select(n => n.Name).FirstOrDefault() : "",
                                   AccidentType = n.Accident.Name,
                                   Status = n.ActionPlan != null ? n.ActionPlan.Status == 10 ? "In Progress" :
                                                                n.ActionPlan.Status == 20 ? "Pending" :

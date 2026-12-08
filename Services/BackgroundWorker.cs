@@ -38,8 +38,9 @@ namespace renjibackend.Services
 
 
                         string incidentReport = await db.IncidentReports.Where(u => u.Id == incidentId).Select(n => n.Description).FirstOrDefaultAsync();
+                        List<string> severities = await db.Severities.Select(n => n.Name).ToListAsync();
                         
-                        TriageResult result = await llmClient.Prompt(incidentReport);
+                        TriageResult result = await llmClient.Prompt(incidentReport, severities);
 
                         
                         if(!result.IsSuccessful) throw new ArgumentException(result.Details);
