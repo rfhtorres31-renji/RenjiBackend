@@ -27,4 +27,13 @@ namespace renjibackend.DTO
         public int DepartmentId { get; set; }
     }
 
+    public class Departments
+    {
+        [Required]
+        public int Id { get; set; }
+
+        [Required]
+        public string Name { get; set; }
+    }
+
 } 

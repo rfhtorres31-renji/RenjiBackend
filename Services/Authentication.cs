@@ -93,6 +93,38 @@ namespace renjibackend.Services
             return response;
         }
 
+        public async Task<Response> GetDepartment(CancellationToken cancellationToken)
+        {
+            Response response = new Response();
+
+            try
+            {   
+
+                await _userTransaction.BeginTransactionAsync(cancellationToken);
+
+                List<Departments> data = await _userRepo.GetDepartmentAsync(cancellationToken);
+
+                response.success = true;
+                response.message = "Retrieve Successfully";
+                response.details = data;
+                response.httpResponse = 200;
+
+                return response;
+            }
+            catch (Exception err)
+            {
+                await _userTransaction.RollbackTransactionAsync(cancellationToken);
+
+                response.success = false;
+                response.message = "Internal Server Error";
+                response.details = err.Message;
+                response.httpResponse = 500;
+            }
+
+            return response;
+        }
+
+
 
         public async Task<Response> LoginUser(LoginRequest request, bool rememberMe, CancellationToken cancellationToken)
         {

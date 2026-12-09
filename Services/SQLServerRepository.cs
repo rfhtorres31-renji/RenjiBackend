@@ -24,6 +24,14 @@ namespace renjibackend.Services
             _db = db;
         }
 
+        public async Task<List<Departments>> GetDepartmentAsync(CancellationToken cancellationToken)
+        {
+            return await _db.Departments.AsNoTracking().Select(n => new Departments
+            {
+               Id = n.Id,
+               Name = n.Name
+            }).ToListAsync();
+        }
 
         public async Task<bool> EmailExistAsync(string email, CancellationToken cancellationToken)
         {

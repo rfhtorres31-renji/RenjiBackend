@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Identity.Client;
 using renjibackend.Data;
 using renjibackend.Models;
+using renjibackend.DTO;
 using System;
 using System.Data;
 using System.Threading.Tasks;
@@ -22,6 +23,7 @@ namespace renjibackend.Interfaces
         Task<bool> EmailExistAsync(string email, CancellationToken cancellationToken);
         Task AddUserAsync(User user, CancellationToken cancellationToken);     
         Task<User> GetUserByEmailAsync(string email, CancellationToken cancellationToken);
+        Task<List<Departments>> GetDepartmentAsync(CancellationToken cancellationToken);
     }
 
     public interface ICacheRepository

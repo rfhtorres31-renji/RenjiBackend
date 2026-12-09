@@ -26,7 +26,7 @@ namespace renjibackend.APIControllers
     public class AuthController : ControllerBase
     {
 
-        private readonly Authentication _authService;
+       private readonly Authentication _authService;
 
        public AuthController(Authentication authService)
        {
@@ -65,6 +65,23 @@ namespace renjibackend.APIControllers
             return Ok(result);
         }
 
+        // Retrieve Department
+        [HttpGet("department")]
+        public async Task<IActionResult> GetDepartments(CancellationToken cancellationToken)
+        {
+
+            Response result = await _authService.GetDepartment(cancellationToken);
+
+            if(!result.success)
+            {
+                if(result.httpResponse == 500)
+                {
+                    return BadRequest(result.message);
+                }
+            }
+
+            return Ok(result);
+        }
 
         // For User Login
         [HttpPost("login")]
