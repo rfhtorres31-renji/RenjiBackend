@@ -16,4 +16,13 @@ namespace renjibackend.DTO
         [Required]
         public string Location { get; set; }
     }
+
+    public class AccidentTypes
+    {
+        [Required]
+        public int Id { get; set; }
+
+        [Required]
+        public string Name { get; set; }
+    }
 }

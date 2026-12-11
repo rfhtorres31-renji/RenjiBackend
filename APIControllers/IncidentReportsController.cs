@@ -18,6 +18,7 @@ using System.Security.Cryptography.Xml;
 using System.Threading.Tasks;
 using static renjibackend.Services.Caching;
 using System.Threading.Channels;
+using System.Transactions;
 
 
 namespace renjibackend.APIControllers
@@ -28,7 +29,6 @@ namespace renjibackend.APIControllers
     {
 
         private readonly IrsdbContext db;
-        private Response response = new Response();
         private readonly Caching cache;
         private readonly Channel<int> _aiQueue;
 
@@ -40,10 +40,53 @@ namespace renjibackend.APIControllers
         }
 
 
+        [HttpGet("accident-types")]
+        [Authorize]
+        public async Task<IActionResult> GetAccidentTypes(CancellationToken cancellationToken)
+        {
+            Response response = new Response();
+
+            try
+            {
+                using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+
+                List<AccidentTypes> result = await db.AccidentTypes.Select(n => new AccidentTypes
+                {
+                   Id = n.Id,
+                   Name = n.Name,
+                }).AsNoTracking().ToListAsync();
+
+
+                if (result.Count == 0)
+                {
+                    response.message = "No Accident Types Found";
+                    response.success = false;
+                    return NotFound(response);
+                }
+
+                response.message = "Successful Retrieval of Accident Types";
+                response.success = true;
+                response.details = result;
+                return Ok(response);
+            }
+            catch(Exception err)
+            {
+                // Check if the current transaction is active
+                if (db.Database.CurrentTransaction != null) await db.Database.RollbackTransactionAsync(cancellationToken);
+
+                response.success = false;
+                response.details = err;
+                return BadRequest(response);
+            }
+        }
+
+
         [HttpPost("post")]
         [Authorize]
         public async Task<IActionResult> PostNewReport([FromBody] NewReport report)
         {
+
+            Response response = new Response();
 
             try
             {
@@ -56,9 +99,16 @@ namespace renjibackend.APIControllers
                 }
 
                 int userID = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "");
-                string accidentTypeName = await db.AccidentTypes.Where(u => u.Id == report.AccidentTypeId).Select(n => n.Name).FirstOrDefaultAsync() ?? "";
-                int departmentId = await db.Users.Where(u => u.Id == userID).Select(n => n.DepartmentId).FirstOrDefaultAsync();
+                string accidentTypeName = await db.AccidentTypes.
+                                                Where(u => u.Id == report.AccidentTypeId).
+                                                Select(n => n.Name).
+                                                FirstOrDefaultAsync() ?? "";
 
+                int departmentId = await db.Users.
+                                            Where(u => u.Id == userID).
+                                            Select(n => n.DepartmentId).
+                                            FirstOrDefaultAsync();
+                
            
                 var newReport = new IncidentReport
                 {
@@ -101,6 +151,8 @@ namespace renjibackend.APIControllers
         [Authorize]
         public async Task<IActionResult> GetReports(int userID)
         {
+            Response response = new Response();
+
             // Runs three functions in parallel
             // This returns an object array with the awaited results
             object[] result = await Task.WhenAll(cache.GetIncidentReportsListCaching(), cache.GetSummaryReportsBarChart_1Caching(), cache.GetSummaryReportsPieChart_2Caching(), cache.GetTopIncidentReportsByUsers(), cache.GetTopUsersbyReports());
@@ -123,6 +175,8 @@ namespace renjibackend.APIControllers
         [HttpGet("summaryreports-2")]
         public IActionResult GetSummaryReports_2()
         {
+            Response response = new Response();
+
             var queryResult = db.IncidentReports.AsNoTracking()
                 .Join(db.AccidentTypes.AsNoTracking(),
                       ir => ir.AccidentId,
