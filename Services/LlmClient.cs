@@ -75,7 +75,6 @@ namespace renjibackend.Services
             }
 
             return result;
-     
        }
 
     }

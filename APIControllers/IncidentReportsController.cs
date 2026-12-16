@@ -31,12 +31,14 @@ namespace renjibackend.APIControllers
         private readonly IrsdbContext db;
         private readonly Caching cache;
         private readonly Channel<int> _aiQueue;
+        private readonly ReferencePlansService _referencePlansService;
 
-        public IncidentReportsController(IrsdbContext _db, Caching _cache, Channel<int> aiQueue)
+        public IncidentReportsController(IrsdbContext _db, Caching _cache, Channel<int> aiQueue, ReferencePlansService referencePlansService)
         {
             this.db = _db;
             this.cache = _cache;
             this._aiQueue = aiQueue;
+            this._referencePlansService = referencePlansService;
         }
 
 
@@ -83,7 +85,7 @@ namespace renjibackend.APIControllers
 
         [HttpPost("post")]
         [Authorize]
-        public async Task<IActionResult> PostNewReport([FromBody] NewReport report)
+        public async Task<IActionResult> PostNewReport([FromBody] NewReport report, CancellationToken cancellationToken)
         {
 
             Response response = new Response();
@@ -130,6 +132,7 @@ namespace renjibackend.APIControllers
                 await db.SaveChangesAsync();
 
                 await _aiQueue.Writer.WriteAsync(newReport.Id);
+                await _referencePlansService.StoreVectorInQdrant(cancellationToken);
 
                 response.success = true;
                 response.message = "New Reports Added Successfully";

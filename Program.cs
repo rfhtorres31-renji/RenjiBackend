@@ -55,8 +55,17 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 
-// Dependency Injections
+builder.Services.AddHttpClient<IEmbeddingService, OllamaEmbeddingService>((serviceProvider, client) =>
+{
+    var config = serviceProvider.GetRequiredService<IConfiguration>();
+    var baseUrl = config["Ollama:BaseUrl"] ?? "http://localhost:11434";
+    client.BaseAddress = new Uri(baseUrl);
+});
+
+
 builder.Services.AddScoped<Authentication>();
+builder.Services.AddScoped<ReferencePlansService>();
+builder.Services.AddScoped<OllamaEmbeddingService>();
 builder.Services.AddScoped<IAuthRepository, SQLServerUserRepository>();
 builder.Services.AddScoped<ICacheRepository, SQLServerUserRepository>();
 builder.Services.AddScoped<ITransaction, SQLServerUserRepository>();

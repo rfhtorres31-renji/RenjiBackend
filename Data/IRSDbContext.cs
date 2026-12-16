@@ -30,6 +30,8 @@ public partial class IrsdbContext : DbContext
 
     public virtual DbSet<ReferencePlan> ReferencePlans { get; set; }
 
+    public virtual DbSet<ReferencePlanEmbedding> ReferencePlanEmbeddings { get; set; }
+
     public virtual DbSet<ReferencePlanStep> ReferencePlanSteps { get; set; }
 
     public virtual DbSet<Resource> Resources { get; set; }
@@ -49,6 +51,8 @@ public partial class IrsdbContext : DbContext
             entity.HasKey(e => e.Id).HasName("PK__Accident__3214EC07924432A9");
 
             entity.ToTable("AccidentSubType");
+
+            entity.HasIndex(e => e.AccidentTypeId, "IX_AccidentSubType_AccidentTypeId");
 
             entity.HasIndex(e => new { e.Id, e.Name }, "UQ_AccidentSubtype").IsUnique();
 
@@ -78,6 +82,8 @@ public partial class IrsdbContext : DbContext
 
             entity.HasIndex(e => e.TeamInChargeId, "IX_ActionPlan_MaintenanceStaffId");
 
+            entity.HasIndex(e => e.ReferencePlanId, "IX_ActionPlan_ReferencePlanId");
+
             entity.Property(e => e.ActionDetail).HasMaxLength(500);
             entity.Property(e => e.CompletedDate).HasColumnType("datetime");
             entity.Property(e => e.CreatedAt)
@@ -102,6 +108,8 @@ public partial class IrsdbContext : DbContext
         modelBuilder.Entity<Airesult>(entity =>
         {
             entity.ToTable("AIResult");
+
+            entity.HasIndex(e => e.IncidentReportId, "IX_AIResult_IncidentReportId");
 
             entity.Property(e => e.CreatedAt).HasColumnType("datetime");
             entity.Property(e => e.LastUpdated).HasColumnType("datetime");
@@ -138,6 +146,8 @@ public partial class IrsdbContext : DbContext
 
             entity.HasIndex(e => e.ReportedBy, "IX_IncidentReport_ReportedBy");
 
+            entity.HasIndex(e => e.SeverityId, "IX_IncidentReport_SeverityId");
+
             entity.Property(e => e.AttachmentPath).HasMaxLength(255);
             entity.Property(e => e.CreatedAt)
                 .HasDefaultValueSql("(getdate())")
@@ -153,6 +163,10 @@ public partial class IrsdbContext : DbContext
                 .HasForeignKey(d => d.AccidentId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_IncidentReport_Accident");
+
+            entity.HasOne(d => d.AccidentSubtype).WithMany(p => p.IncidentReports)
+                .HasForeignKey(d => d.AccidentSubtypeId)
+                .HasConstraintName("FK_Incidents_AccidentSubtype");
 
             entity.HasOne(d => d.ActionPlan).WithMany(p => p.IncidentReports)
                 .HasForeignKey(d => d.ActionPlanId)
@@ -175,6 +189,10 @@ public partial class IrsdbContext : DbContext
         {
             entity.HasKey(e => e.Id).HasName("PK__Referenc__3214EC072D201C2D");
 
+            entity.HasIndex(e => e.AccidentSubtypeId, "IX_ReferencePlans_AccidentSubtypeId");
+
+            entity.HasIndex(e => e.AccidentTypeId, "IX_ReferencePlans_AccidentTypeId");
+
             entity.Property(e => e.CreatedAt).HasDefaultValueSql("(sysutcdatetime())");
             entity.Property(e => e.Hazards).HasMaxLength(500);
             entity.Property(e => e.Source)
@@ -191,6 +209,19 @@ public partial class IrsdbContext : DbContext
                 .HasForeignKey(d => d.AccidentTypeId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_RefPlans_Type");
+        });
+
+        modelBuilder.Entity<ReferencePlanEmbedding>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__Referenc__3214EC07D8D83DBA");
+
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("(sysutcdatetime())");
+            entity.Property(e => e.ModelName).HasMaxLength(100);
+
+            entity.HasOne(d => d.ReferencePlan).WithMany(p => p.ReferencePlanEmbeddings)
+                .HasForeignKey(d => d.ReferencePlanId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_ReferencePlanEmbeddings_ReferencePlans");
         });
 
         modelBuilder.Entity<ReferencePlanStep>(entity =>

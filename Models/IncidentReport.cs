@@ -33,7 +33,11 @@ public partial class IncidentReport
 
     public int? SeverityId { get; set; }
 
+    public int? AccidentSubtypeId { get; set; }
+
     public virtual AccidentType Accident { get; set; } = null!;
+
+    public virtual AccidentSubType? AccidentSubtype { get; set; }
 
     public virtual ActionPlan? ActionPlan { get; set; }
 

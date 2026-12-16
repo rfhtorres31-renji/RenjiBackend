@@ -5,6 +5,8 @@ namespace renjibackend.Models;
 
 public partial class Airesult
 {
+    public int Id { get; set; }
+
     public int Severity { get; set; }
 
     public string Hazards { get; set; } = null!;
@@ -18,8 +20,6 @@ public partial class Airesult
     public DateTime CreatedAt { get; set; }
 
     public string Location { get; set; } = null!;
-
-    public int Id { get; set; }
 
     public virtual IncidentReport IncidentReport { get; set; } = null!;
 }

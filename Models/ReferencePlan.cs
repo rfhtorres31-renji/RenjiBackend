@@ -31,5 +31,7 @@ public partial class ReferencePlan
 
     public virtual ICollection<ActionPlan> ActionPlans { get; set; } = new List<ActionPlan>();
 
+    public virtual ICollection<ReferencePlanEmbedding> ReferencePlanEmbeddings { get; set; } = new List<ReferencePlanEmbedding>();
+
     public virtual ICollection<ReferencePlanStep> ReferencePlanSteps { get; set; } = new List<ReferencePlanStep>();
 }
