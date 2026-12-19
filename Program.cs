@@ -55,7 +55,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 
-builder.Services.AddHttpClient<IEmbeddingService, OllamaEmbeddingService>((serviceProvider, client) =>
+builder.Services.AddHttpClient<IEmbeddingService, EmbeddingClient>((serviceProvider, client) =>
 {
     var config = serviceProvider.GetRequiredService<IConfiguration>();
     var baseUrl = config["Ollama:BaseUrl"] ?? "http://localhost:11434";
@@ -65,7 +65,7 @@ builder.Services.AddHttpClient<IEmbeddingService, OllamaEmbeddingService>((servi
 
 builder.Services.AddScoped<Authentication>();
 builder.Services.AddScoped<ReferencePlansService>();
-builder.Services.AddScoped<OllamaEmbeddingService>();
+builder.Services.AddScoped<EmbeddingClient>();
 builder.Services.AddScoped<IAuthRepository, SQLServerUserRepository>();
 builder.Services.AddScoped<ICacheRepository, SQLServerUserRepository>();
 builder.Services.AddScoped<ITransaction, SQLServerUserRepository>();
@@ -74,7 +74,7 @@ builder.Services.AddScoped<ITokenGenerator, TokenGenerator>();
 builder.Services.AddScoped<TokenGenerator>();
 builder.Services.AddSingleton(Channel.CreateUnbounded<int>());
 builder.Services.AddScoped<LlmClient>();
-builder.Services.AddHostedService<BackgroundWorker>();
+builder.Services.AddHostedService<AIPromptWorker>();
 builder.Services.AddScoped<Caching>();
 builder.Services.AddMemoryCache();
 

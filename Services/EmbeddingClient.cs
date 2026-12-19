@@ -5,7 +5,7 @@ using System.Text.Json.Serialization;
 
 namespace renjibackend.Services
 {
-    public class OllamaEmbeddingService : IEmbeddingService
+    public class EmbeddingClient : IEmbeddingService
     {
 
         private class OllamaEmbeddingResponse
@@ -17,7 +17,7 @@ namespace renjibackend.Services
         private readonly HttpClient _httpClient;
         private readonly string _model;
 
-        public OllamaEmbeddingService(HttpClient httpClient, IConfiguration configuration)
+        public EmbeddingClient(HttpClient httpClient, IConfiguration configuration)
         {
             _httpClient = httpClient;
 

@@ -15,12 +15,12 @@ namespace renjibackend.Services
     public class ReferencePlansService
     {
         private readonly IrsdbContext _db;
-        private readonly OllamaEmbeddingService _ollamaEmbeddingService;
+        private readonly EmbeddingClient _ollamaEmbeddingClient;
 
-        public ReferencePlansService(IrsdbContext db, OllamaEmbeddingService ollamaEmbeddingService)
+        public ReferencePlansService(IrsdbContext db, EmbeddingClient embeddingClient)
         {
             this._db = db;
-            this._ollamaEmbeddingService = ollamaEmbeddingService;
+            this._ollamaEmbeddingClient = embeddingClient;
         }
 
         public string BuildEmbeddingText(ReferencePlan plan)
@@ -46,7 +46,6 @@ namespace renjibackend.Services
             return text.ToString();
         }
 
-
         public async Task StoreVectorInQdrant(CancellationToken cancellationToken)
         {
 
@@ -66,7 +65,7 @@ namespace renjibackend.Services
                 foreach (var plan in referencePlans)
                 {
                     string finalText = BuildEmbeddingText(plan);
-                    float[] vector = await _ollamaEmbeddingService.GenerateEmbeddingAsync(finalText, cancellationToken);
+                    float[] vector = await _ollamaEmbeddingClient.GenerateEmbeddingAsync(finalText, cancellationToken);
 
 
                     ReferencePlanEmbedding embeddedPlan = new ReferencePlanEmbedding
@@ -76,7 +75,6 @@ namespace renjibackend.Services
                         ModelName = "nomic-embed-text",
                         CreatedAt = DateTime.Now
                     };
-
 
                     _db.ReferencePlanEmbeddings.Add(embeddedPlan);
                 }
@@ -94,9 +92,7 @@ namespace renjibackend.Services
                 throw new ArgumentException(err.Message);
             }
 
-
         }
-
 
     }
 }

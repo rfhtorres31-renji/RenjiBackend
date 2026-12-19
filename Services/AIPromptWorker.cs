@@ -4,20 +4,21 @@ using renjibackend.Data;
 using renjibackend.DTO;
 using renjibackend.Models;
 
+// Producer - Consumer Architecture
 namespace renjibackend.Services
 {   
-
+    
     //==== BackgroundWorker Service running in parallel with the Main Thread ====//
-    public class BackgroundWorker : BackgroundService
+    public class AIPromptWorker : BackgroundService
     {
           private readonly Channel<int> _queue;
           private readonly IServiceScopeFactory _scopeFactory;
-          private readonly ILogger<BackgroundWorker> _logger;
+          private readonly ILogger<AIPromptWorker> _logger;
 
-          public BackgroundWorker(
+          public AIPromptWorker(
              Channel<int> queue,
              IServiceScopeFactory scopeFactory,
-             ILogger<BackgroundWorker> logger)
+             ILogger<AIPromptWorker> logger)
            {
              _queue = queue;
              _scopeFactory = scopeFactory;

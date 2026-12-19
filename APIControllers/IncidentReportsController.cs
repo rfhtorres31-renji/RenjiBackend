@@ -132,7 +132,7 @@ namespace renjibackend.APIControllers
                 await db.SaveChangesAsync();
 
                 await _aiQueue.Writer.WriteAsync(newReport.Id);
-                await _referencePlansService.StoreVectorInQdrant(cancellationToken);
+                //await _referencePlansService.StoreVectorInQdrant(cancellationToken);
 
                 response.success = true;
                 response.message = "New Reports Added Successfully";
