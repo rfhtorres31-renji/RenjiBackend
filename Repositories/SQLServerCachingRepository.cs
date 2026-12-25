@@ -1,73 +1,19 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.Identity.Client;
 using renjibackend.Data;
+using renjibackend.DTO;
 using renjibackend.Interfaces;
 using renjibackend.Models;
-using System;
-using System.Data;
-using System.Threading.Tasks;
-using System.Collections.Generic;
-using renjibackend.DTO;
 
-// Created using Single-Responsibility Principle
-// This focuses only on communicating on SQL Server 
-namespace renjibackend.Services
+
+namespace renjibackend.Repositories
 {
-    public class SQLServerUserRepository : IAuthRepository, ICacheRepository, ITransaction
+    public class SQLServerCachingRepository : ICache
     {
-
         private readonly IrsdbContext _db;
 
-
-        public SQLServerUserRepository(IrsdbContext db)
+        public SQLServerCachingRepository(IrsdbContext db)
         {
-            _db = db;
-        }
-
-        public async Task<List<Departments>> GetDepartmentAsync(CancellationToken cancellationToken)
-        {
-            return await _db.Departments.AsNoTracking().Select(n => new Departments
-            {
-               Id = n.Id,
-               Name = n.Name
-            }).ToListAsync();
-        }
-
-        public async Task<bool> EmailExistAsync(string email, CancellationToken cancellationToken)
-        {
-            return await _db.Users.AsNoTracking().AnyAsync(u=>u.Email == email, cancellationToken);
-        }
-
-
-        public async Task AddUserAsync(User user, CancellationToken cancellationToken)
-        {
-            await _db.Users.AddAsync(user, cancellationToken);
-        }
-
-
-        public async Task SaveChangesAsync(CancellationToken cancellationToken)
-        {
-            await _db.SaveChangesAsync(cancellationToken);
-        }
-
-        public async Task BeginTransactionAsync(CancellationToken cancellationToken)
-        {
-             await _db.Database.BeginTransactionAsync(cancellationToken);
-        }
-        
-        public async Task CommitTransactionAsync(CancellationToken cancellationToken)
-        {
-             await _db.Database.CommitTransactionAsync(cancellationToken);
-        }
-
-        public async Task RollbackTransactionAsync(CancellationToken cancellationToken)
-        {
-             await _db.Database.RollbackTransactionAsync(cancellationToken);
-        }
-
-        public async Task<User> GetUserByEmailAsync(string email, CancellationToken cancellationToken)
-        {
-            return await _db.Users.AsNoTracking().Where(u => u.Email == email).FirstOrDefaultAsync(cancellationToken);
+            this._db = db; 
         }
 
         public async Task<object> GetIncidentReportsList()
@@ -78,9 +24,9 @@ namespace renjibackend.Services
                 return await dbContext.IncidentReports.Select(n => new {
                     ID = n.Id,
                     Type = dbContext.AccidentTypes.Where(u => u.Id == n.AccidentId).Select(n => n.Name).FirstOrDefault(),
-                    Description = n.Description,
-                    Location = n.Location,
-                    ReportedDate = n.ReportedDate,
+                    n.Description,
+                    n.Location,
+                    n.ReportedDate,
                     ReportedBy = dbContext.Users.Where(u => u.Id == n.ReportedBy).Select(n => n.FirstName + ' ' + n.LastName + ',' + ' ' +
                                  dbContext.Departments.Where(u => u.Id == n.DepartmentId).Select(n => n.Name).FirstOrDefault()
                                                 ).FirstOrDefault(),
@@ -89,7 +35,7 @@ namespace renjibackend.Services
                                                  n.Status == 30 ? "Resolved" : ""
                 }).AsNoTracking().ToListAsync();
             }
-                
+
         }
 
 
@@ -119,7 +65,7 @@ namespace renjibackend.Services
                               }
                               ).OrderByDescending(o => o.Count).AsNoTracking().ToListAsync();
             }
-                
+
         }
 
 
@@ -134,16 +80,16 @@ namespace renjibackend.Services
             using (IrsdbContext dbContext = new IrsdbContext())
             {
                 return await (from ir in dbContext.IncidentReports
-                                    join u in dbContext.Users on ir.ReportedBy equals u.Id
-                                    where ir.ReportedDate.Month == month && ir.ReportedDate.Year == year
-                                    group ir by u.Id into g
-                                    select new
-                                    {
-                                        Name = dbContext.Users.Where(u => u.Id == g.Key).Select(n =>
-                                           n.FirstName + " " + n.LastName + ", " + dbContext.Departments.Where(u => u.Id == n.DepartmentId).Select(n => n.Name).FirstOrDefault()
-                                         ).FirstOrDefault(),
-                                        Count = g.Count()
-                                    }
+                              join u in dbContext.Users on ir.ReportedBy equals u.Id
+                              where ir.ReportedDate.Month == month && ir.ReportedDate.Year == year
+                              group ir by u.Id into g
+                              select new
+                              {
+                                  Name = dbContext.Users.Where(u => u.Id == g.Key).Select(n =>
+                                     n.FirstName + " " + n.LastName + ", " + dbContext.Departments.Where(u => u.Id == n.DepartmentId).Select(n => n.Name).FirstOrDefault()
+                                   ).FirstOrDefault(),
+                                  Count = g.Count()
+                              }
                                   ).OrderByDescending(o => o.Count).AsNoTracking().ToListAsync();
 
             }
@@ -175,23 +121,23 @@ namespace renjibackend.Services
 
         public async Task<object> GetSummaryReportsPieChart_2Caching()
         {
-             using (IrsdbContext db = new IrsdbContext())
-             {
-                  var totalCount = db.IncidentReports.Count();
+            using (IrsdbContext db = new IrsdbContext())
+            {
+                var totalCount = db.IncidentReports.Count();
 
-                   var query = await (from ir in db.IncidentReports
-                             join dep in db.Departments
-                             on ir.DepartmentId equals dep.Id
-                             group ir by dep.Id into g
-                             select new 
-                             {
-                                 label = db.Departments.Where(u => u.Id == g.Key).Select(n => n.Name).FirstOrDefault(),
-                                 value = g.Count(),
-                                 percentage = ((double)g.Count() / totalCount * 100).ToString("0.0") + "%"
-                             }).AsNoTracking().ToListAsync();
+                var query = await (from ir in db.IncidentReports
+                                   join dep in db.Departments
+                                   on ir.DepartmentId equals dep.Id
+                                   group ir by dep.Id into g
+                                   select new
+                                   {
+                                       label = db.Departments.Where(u => u.Id == g.Key).Select(n => n.Name).FirstOrDefault(),
+                                       value = g.Count(),
+                                       percentage = ((double)g.Count() / totalCount * 100).ToString("0.0") + "%"
+                                   }).AsNoTracking().ToListAsync();
 
-                   return query;
-             }
+                return query;
+            }
         }
 
         public async Task<object> GetActionPlanChartDonutChart()
@@ -223,8 +169,8 @@ namespace renjibackend.Services
 
 
 
-                double percentagePendingPlans = Math.Round(((double)totalPendingPlans / totalActionPlans) * 100, 2);
-                double percentageCompletedPlans = Math.Round(((double)totalCompletedPlans / totalActionPlans) * 100, 2);
+                double percentagePendingPlans = Math.Round((double)totalPendingPlans / totalActionPlans * 100, 2);
+                double percentageCompletedPlans = Math.Round((double)totalCompletedPlans / totalActionPlans * 100, 2);
 
                 var donutChartArray = new[] { percentageCompletedPlans, percentagePendingPlans };
 
@@ -259,37 +205,33 @@ namespace renjibackend.Services
 
         public async Task<object> GetActionPlanChartLineChart()
         {
-               using (var db = new IrsdbContext())
-               {
-                   var completedOverTime = await db.ActionPlans
-                        .Where(a => a.CompletedDate != null && a.Status == 30)
-                        .GroupBy(a => a.CompletedDate.Value.Date)
-                        .Select(g => new { date = g.Key, completed = g.Count() })
-                        .OrderBy(m => m.date)
-                        .AsNoTracking()
-                        .ToListAsync();
+            using (var db = new IrsdbContext())
+            {
+                var completedOverTime = await db.ActionPlans
+                     .Where(a => a.CompletedDate != null && a.Status == 30)
+                     .GroupBy(a => a.CompletedDate.Value.Date)
+                     .Select(g => new { date = g.Key, completed = g.Count() })
+                     .OrderBy(m => m.date)
+                     .AsNoTracking()
+                     .ToListAsync();
 
-                   var pendingOverTime = await db.ActionPlans
-                        .Where(a => a.CompletedDate == null && a.Status != 30)
-                        .GroupBy(a => a.DueDate.Date)
-                        .Select(g => new { date = g.Key, pending = g.Count() })
-                        .OrderBy(m => m.date)
-                        .AsNoTracking()
-                        .ToListAsync();
+                var pendingOverTime = await db.ActionPlans
+                     .Where(a => a.CompletedDate == null && a.Status != 30)
+                     .GroupBy(a => a.DueDate.Date)
+                     .Select(g => new { date = g.Key, pending = g.Count() })
+                     .OrderBy(m => m.date)
+                     .AsNoTracking()
+                     .ToListAsync();
 
-                    var lineChartObj = new
-                    {
-                        completedOverTime,
-                        pendingOverTime
-                    };
+                var lineChartObj = new
+                {
+                    completedOverTime,
+                    pendingOverTime
+                };
 
-                    return lineChartObj;
-               }
+                return lineChartObj;
+            }
         }
-
-
-
-
 
     }
 }

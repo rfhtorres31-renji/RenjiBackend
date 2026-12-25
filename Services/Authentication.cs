@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using renjibackend.DTO;
 using renjibackend.Interfaces;
 using renjibackend.Models;
+using renjibackend.Repositories;
 using renjibackend.Utility;
 using System;
 using System.Threading.Tasks;
@@ -15,15 +16,15 @@ using System.Threading.Tasks;
 
 namespace renjibackend.Services
 {
-    public class Authentication
+    public class Authentication : IUserAuthentication
     {
-        private readonly IAuthRepository _userRepo;
+        private readonly IAuthenticationRepo _userRepo;
         private readonly ITransaction _userTransaction;
         private readonly IPasswordHashing _passwordService;
         private readonly ITokenGenerator _generateToken;
         
 
-        public Authentication(IAuthRepository userRepo,
+        public Authentication(IAuthenticationRepo userRepo,
                               IPasswordHashing passwordService,
                               ITransaction _userTransaction,
                               ITokenGenerator generateToken)

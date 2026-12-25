@@ -7,6 +7,7 @@ using renjibackend.Interfaces;
 using renjibackend.Services;
 using renjibackend.Utility;
 using System.Text;
+using renjibackend.Repositories;
 
 
 var builder = WebApplication.CreateBuilder(args); // imports web app framework
@@ -63,21 +64,37 @@ builder.Services.AddHttpClient<IEmbeddingService, EmbeddingClient>((serviceProvi
 });
 
 
-builder.Services.AddScoped<Authentication>();
-builder.Services.AddScoped<ReferencePlansService>();
-builder.Services.AddScoped<EmbeddingClient>();
-builder.Services.AddScoped<IAuthRepository, SQLServerUserRepository>();
-builder.Services.AddScoped<ICacheRepository, SQLServerUserRepository>();
-builder.Services.AddScoped<ITransaction, SQLServerUserRepository>();
+// For User Authentication
+builder.Services.AddScoped<IAuthenticationRepo, SQLServerAuthenticationRepository>();
+builder.Services.AddScoped<IUserAuthentication, Authentication>();
+
+// For Token Generations
 builder.Services.AddScoped<IPasswordHashing, PasswordHashing>();
 builder.Services.AddScoped<ITokenGenerator, TokenGenerator>();
+
+// For Database Transactions
+builder.Services.AddScoped<ITransaction, TransactionService>();
+
+// For Caching
+builder.Services.AddScoped<ICache, SQLServerCachingRepository>();
+
+
+
+
+
+
+builder.Services.AddScoped<ReferencePlansService>();
+builder.Services.AddScoped<EmbeddingClient>();
 builder.Services.AddScoped<TokenGenerator>();
+
+
+
+
 builder.Services.AddSingleton(Channel.CreateUnbounded<int>());
 builder.Services.AddScoped<LlmClient>();
 builder.Services.AddHostedService<AIPromptWorker>();
 builder.Services.AddScoped<Caching>();
 builder.Services.AddMemoryCache();
-
 
 
 

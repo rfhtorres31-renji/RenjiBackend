@@ -3,18 +3,17 @@ using Microsoft.Extensions.Caching.Memory;
 using renjibackend.Data;
 using renjibackend.DTO;
 using renjibackend.Interfaces;
-
+using renjibackend.Repositories;
 
 namespace renjibackend.Services
 {  
 
-    public class Caching 
+    public class Caching : ICache
     {
-
-        private readonly ICacheRepository _cacheRepo;
+        private readonly SQLServerCachingRepository _cacheRepo;
         private readonly IMemoryCache _cache;
 
-        public Caching(IMemoryCache cache, ICacheRepository cacheRepo)
+        public Caching(IMemoryCache cache, SQLServerCachingRepository cacheRepo)
         {
             this._cacheRepo = cacheRepo;
             this._cache = cache;
