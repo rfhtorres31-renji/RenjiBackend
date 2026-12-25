@@ -7,7 +7,7 @@ using renjibackend.Models;
 
 namespace renjibackend.Repositories
 {
-    public class SQLServerCachingRepository : ICache
+    public class SQLServerCachingRepository : ICacheRepo
     {
         private readonly IrsdbContext _db;
 

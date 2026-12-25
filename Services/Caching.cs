@@ -8,7 +8,7 @@ using renjibackend.Repositories;
 namespace renjibackend.Services
 {  
 
-    public class Caching : ICache
+    public class Caching: ICacheIncidentReports, ICacheActionPlan
     {
         private readonly SQLServerCachingRepository _cacheRepo;
         private readonly IMemoryCache _cache;
@@ -19,7 +19,7 @@ namespace renjibackend.Services
             this._cache = cache;
         }
 
-        // Controller for KPI Computations and Incident Reports List
+
         public async Task<object> GetIncidentReportsListCaching()
         {
 
@@ -166,10 +166,6 @@ namespace renjibackend.Services
             return lineChartObj;
           
         }
-
-
-
-
 
     }
 }

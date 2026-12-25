@@ -26,9 +26,9 @@ namespace renjibackend.APIControllers
     public class AuthController : ControllerBase
     {
 
-       private readonly Authentication _authService;
+       private readonly IUserAuthentication _authService;
 
-       public AuthController(Authentication authService)
+       public AuthController(IUserAuthentication authService)
        {
             this._authService = authService;
        }

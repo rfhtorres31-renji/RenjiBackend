@@ -3,8 +3,9 @@ using System.Collections.Generic;
 using renjibackend.Models;
 
 namespace renjibackend.Interfaces
-{
-    public interface ICache
+{   
+    // For database communication
+    public interface ICacheRepo
     {
         Task<object> GetIncidentReportsList();
         Task<List<IncidentReport>> GetReportCounts();
@@ -16,4 +17,27 @@ namespace renjibackend.Interfaces
         Task<object> GetActionPlanChartBarChart();
         Task<object> GetActionPlanChartLineChart();
     }
+
+
+    // For Incident Reports Caching
+    public interface ICacheIncidentReports
+    {
+        Task<object> GetIncidentReportsListCaching();
+        Task<object> GetSummaryReportsBarChart_1Caching();
+        Task<object> GetSummaryReportsPieChart_2Caching();
+        Task<object> GetTopIncidentReportsByUsers();
+        Task<object> GetTopUsersbyReports();
+    }
+
+    // For Action Plan Caching
+    public interface ICacheActionPlan
+    {
+        Task<object> GetActionPlanChartDonutChart();
+        Task<object> GetActionPlanChartBarChart();
+        Task<object> GetActionPlanChartLineChart();
+    }
+
+
+
+
 }

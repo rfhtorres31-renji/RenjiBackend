@@ -28,7 +28,8 @@ builder.Services.AddCors(options =>
                       });
 });
 
-// Register Services (Dependency Injection)
+// ==============================  Dependency Injections  =============================== //
+
 builder.Services.AddControllers().AddJsonOptions(options =>
 {
     options.JsonSerializerOptions.PropertyNamingPolicy = null;
@@ -73,12 +74,12 @@ builder.Services.AddScoped<IPasswordHashing, PasswordHashing>();
 builder.Services.AddScoped<ITokenGenerator, TokenGenerator>();
 
 // For Database Transactions
-builder.Services.AddScoped<ITransaction, TransactionService>();
+builder.Services.AddScoped<ITransaction, Transaction>();
 
 // For Caching
-builder.Services.AddScoped<ICache, SQLServerCachingRepository>();
-
-
+builder.Services.AddScoped<ICacheRepo, SQLServerCachingRepository>();
+builder.Services.AddScoped<ICacheIncidentReports, Caching>();
+builder.Services.AddScoped<ICacheActionPlan, Caching>();
 
 
 

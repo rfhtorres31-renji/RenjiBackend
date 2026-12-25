@@ -13,7 +13,6 @@ using System.Threading.Tasks;
 
 // Created using Single-Responsibility Principle
 // This authentication service focuses only on handling User Authentication
-
 namespace renjibackend.Services
 {
     public class Authentication : IUserAuthentication
